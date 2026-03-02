@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 from datetime import timezone
 
@@ -59,10 +60,10 @@ async def _resolve_chat(client, chat: str):
 
 
 @mcp.tool()
-async def list_chats(limit: int = 50) -> list[dict]:
+async def list_chats(limit: int = 50) -> str:
     """List Telegram dialogs (chats, groups, channels).
 
-    Returns ID, name, type, username, and unread count.
+    Returns JSON array with ID, name, type, username, and unread count.
     Blocked chats are excluded from the result.
     """
     client = await _get_client().get_client()
@@ -90,11 +91,11 @@ async def list_chats(limit: int = 50) -> list[dict]:
         if len(result) >= limit:
             break
 
-    return result
+    return json.dumps(result, ensure_ascii=False)
 
 
 @mcp.tool()
-async def read_messages(chat: str, limit: int = 20) -> list[dict]:
+async def read_messages(chat: str, limit: int = 20) -> str:
     """Read recent messages from a chat.
 
     Args:
@@ -110,7 +111,7 @@ async def read_messages(chat: str, limit: int = 20) -> list[dict]:
     chat_id = entity.id
 
     if _blocklist.is_blocked(chat_id=chat_id, username=username, title=title):
-        return [{"error": f"Chat '{chat}' is in the blocklist. Reading is not allowed."}]
+        return json.dumps({"error": f"Chat '{chat}' is in the blocklist. Reading is not allowed."})
 
     messages = []
     async for msg in client.iter_messages(entity, limit=limit):
@@ -139,7 +140,7 @@ async def read_messages(chat: str, limit: int = 20) -> list[dict]:
             }
         )
 
-    return messages
+    return json.dumps(messages, ensure_ascii=False)
 
 
 @mcp.tool()
