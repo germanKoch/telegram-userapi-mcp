@@ -67,7 +67,7 @@ async def list_chats(limit: int = 50) -> list[dict]:
     """
     client = await _get_client().get_client()
     result = []
-    async for dialog in client.iter_dialogs(limit=limit + 50):
+    async for dialog in client.iter_dialogs():
         entity = dialog.entity
         username = getattr(entity, "username", None)
         title = dialog.name
