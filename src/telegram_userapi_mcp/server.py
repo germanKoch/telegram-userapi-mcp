@@ -66,8 +66,9 @@ async def list_chats(limit: int = 50) -> list[dict]:
     Blocked chats are excluded from the result.
     """
     client = await _get_client().get_client()
+    dialogs = await client.get_dialogs()
     result = []
-    async for dialog in client.iter_dialogs():
+    for dialog in dialogs:
         entity = dialog.entity
         username = getattr(entity, "username", None)
         title = dialog.name
